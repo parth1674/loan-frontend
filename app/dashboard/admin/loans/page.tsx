@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { getAdminLoans } from "@/api/admin";
 import API from "@/api/axios";
+import Link from "next/link";
 export default function AdminLoansPage() {
   const [loans, setLoans] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -104,6 +105,7 @@ export default function AdminLoansPage() {
                 <th className="p-2">Status</th>
                 <th className="p-2">Next Payment</th>
                 <th className="p-2 text-right">Created</th>
+                <th className="p-2 text-right">Action</th>
               </tr>
             </thead>
 
@@ -152,13 +154,23 @@ export default function AdminLoansPage() {
                   <td className="p-2 text-right text-gray-500">
                     {new Date(loan.createdAt).toLocaleDateString()}
                   </td>
+
+                  <td className="p-2 text-right">
+                    <Link
+                      href={`/dashboard/admin/loans/${loan.id}`}
+                      className="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700"
+                    >
+                      View
+                    </Link>
+                  </td>
                 </tr>
               ))}
+
 
               {filteredLoans.length === 0 && (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="p-4 text-center text-gray-500"
                   >
                     No loans found.

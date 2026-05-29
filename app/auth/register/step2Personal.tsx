@@ -18,8 +18,10 @@ export default function Step2Personal({
   const [sameAddress, setSameAddress] = useState(false);
 
   // ---------- VALIDATIONS ----------
-  const formatName = (v: string) =>
-    v ? v.charAt(0).toUpperCase() + v.slice(1).toLowerCase() : "";
+  const formatName = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/\b\w/g, (char) => char.toUpperCase());
 
   const isValidName = (v: string) => /^[A-Za-z ]+$/.test(v);
 
@@ -91,7 +93,12 @@ export default function Step2Personal({
             type="text"
             value={form.fatherName}
             onChange={(e) =>
-              update("fatherName", formatName(e.target.value))
+              update(
+                "fatherName",
+                formatName(
+                  e.target.value.replace(/[^A-Za-z\s]/g, "")
+                )
+              )
             }
             className="w-full border rounded px-3 py-2"
             placeholder="Enter father's full name"
@@ -117,7 +124,12 @@ export default function Step2Personal({
             type="text"
             value={form.profession}
             onChange={(e) =>
-              update("profession", formatName(e.target.value))
+              update(
+                "profession",
+                formatName(
+                  e.target.value.replace(/[^A-Za-z\s]/g, "")
+                )
+              )
             }
             className="w-full border rounded px-3 py-2"
             placeholder="Enter profession"
@@ -148,7 +160,7 @@ export default function Step2Personal({
         <textarea
           value={form.communicationAddress}
           onChange={(e) => update("communicationAddress", e.target.value)}
-          className="w-full border rounded px-3 py-2 h-24"
+          className="w-full border rounded px-3 py-2 h-24 text-black"
           placeholder="Enter communication address"
         ></textarea>
 
@@ -178,7 +190,7 @@ export default function Step2Personal({
           onChange={(e) =>
             update("permanentAddress", e.target.value)
           }
-          className="w-full border rounded px-3 py-2 h-24"
+          className="w-full border rounded px-3 py-2 h-24 text-black"
           placeholder="Enter permanent address"
         ></textarea>
       </div>

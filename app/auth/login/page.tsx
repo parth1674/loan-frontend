@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginUser } from "../../../src/api/auth";
-import { Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
 
@@ -23,6 +24,8 @@ export default function LoginPage() {
 
       if (res.data.user.role === "ADMIN") {
         router.push("/dashboard/admin");
+      } else if (res.data.user.status === "KYC_REJECTED") {
+        router.push("/auth/kyc-rejected");
       } else {
         router.push("/dashboard/client");
       }
@@ -63,17 +66,38 @@ export default function LoginPage() {
         </div>
 
         {/* Password Field */}
-        <div className="relative mb-4">
+        <div className="relative mb-2">
           <Lock className="absolute left-3 top-3.5 text-slate-300" size={18} />
+
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
             value={password}
             suppressHydrationWarning={true}
             placeholder="Enter your password"
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full pl-10 pr-3 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-slate-300 
-                       focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-md"
+            className="w-full pl-10 pr-12 py-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-slate-300 
+               focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-md"
           />
+
+          <button
+            suppressHydrationWarning={true}
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            suppressContentEditableWarning={true}
+            className="absolute right-3 top-3 text-slate-300 hover:text-white"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+
+        <div className="text-right mb-4">
+          <button
+            suppressHydrationWarning={true}
+            type="button"
+            className="text-sm text-blue-300 hover:text-blue-400 hover:underline"
+          >
+            Forgot Password?
+          </button>
         </div>
 
         {/* Login Button */}

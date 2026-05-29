@@ -149,6 +149,18 @@ export default function ClientDashboard() {
         </div>
       )}
 
+      {data?.user?.status === "KYC_REJECTED" && (
+        <div className="bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded-lg mb-4">
+          <p className="font-semibold">
+            ❌ KYC Verification Failed
+          </p>
+
+          <p className="text-sm mt-1">
+            {data?.user?.kycRemark}
+          </p>
+        </div>
+      )}
+
       {/* LOADING STATE */}
       {loading && !data && !error && (
         <div className="bg-white border rounded-xl shadow p-6 text-gray-500">

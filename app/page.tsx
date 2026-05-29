@@ -570,6 +570,7 @@ export default function Home() {
                   placeholder="Your email"
                 />
                 <button
+                  suppressHydrationWarning={true}
                   type="submit"
                   disabled={submitting}
                   className="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold hover:bg-blue-700 disabled:bg-blue-400"

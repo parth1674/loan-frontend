@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { getAllUsers, approveUser } from "@/api/admin";
+import { getAllUsers, approveUser, rejectUser } from "@/api/admin";
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([]);
@@ -25,8 +25,25 @@ export default function AdminUsersPage() {
   }
 
   async function handleApprove(id: string) {
+    try {
+      setApproving(id);
+
+      await approveUser(id);
+
+      await fetchUsers();
+    } catch (err: any) {
+      alert(
+        err.response?.data?.message ||
+        "Unable to approve user. Please check KYC verification."
+      );
+    } finally {
+      setApproving(null);
+    }
+  }
+
+  async function handleReject(id: string) {
     setApproving(id);
-    await approveUser(id);
+    await rejectUser(id);
     await fetchUsers();
     setApproving(null);
   }
@@ -97,6 +114,7 @@ export default function AdminUsersPage() {
                 <th className="p-2 text-left">Email</th>
                 <th className="p-2 text-left">Role</th>
                 <th className="p-2 text-left">Status</th>
+                <th className="p-3 text-left">KYC Status</th>
                 <th className="p-2 text-right">Action</th>
               </tr>
             </thead>
@@ -118,6 +136,13 @@ export default function AdminUsersPage() {
                     <StatusBadge status={u.status} />
                   </td>
 
+                  <td className="p-3">
+                    <KycBadge
+                      panVerified={u.panVerified}
+                      aadhaarVerified={u.aadhaarVerified}
+                    />
+                  </td>
+
                   {/* ACTION BUTTONS */}
                   <td className="p-2 flex items-center justify-end gap-2">
 
@@ -131,16 +156,44 @@ export default function AdminUsersPage() {
 
                     {/* APPROVE BUTTON */}
                     {u.status === "PENDING" ? (
-                      <button
-                        onClick={() => handleApprove(u.id)}
-                        disabled={approving === u.id}
-                        className="bg-blue-600 text-white px-3 py-1 rounded text-sm disabled:bg-blue-300"
-                      >
-                        {approving === u.id ? "Approving..." : "Approve"}
-                      </button>
-                    ) : (
+                      <div className="flex gap-2">
+
+                        {/* APPROVE */}
+                        <button
+                          onClick={() => handleApprove(u.id)}
+                          disabled={approving === u.id || !u.panVerified || !u.aadhaarVerified}
+                          title={
+                            !u.panVerified || !u.aadhaarVerified
+                              ? "Cannot approve because KYC verification failed"
+                              : "Approve user"
+                          }
+                          className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded text-sm shadow 
+ disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+                        >
+                          {!u.panVerified || !u.aadhaarVerified
+                            ? "KYC Failed"
+                            : approving === u.id
+                              ? "Approving..."
+                              : "Approve"}
+                        </button>
+
+                        {/* REJECT */}
+                        <button
+                          onClick={() => handleReject(u.id)}
+                          disabled={approving === u.id}
+                          className="bg-red-600 text-white px-3 py-1 rounded text-sm disabled:bg-red-300"
+                        >
+                          Reject
+                        </button>
+
+                      </div>
+                    ) : u.status === "ACTIVE" ? (
                       <span className="text-green-600 text-sm font-semibold">
                         Approved
+                      </span>
+                    ) : (
+                      <span className="text-red-600 text-sm font-semibold">
+                        Rejected
                       </span>
                     )}
                   </td>
@@ -171,9 +224,48 @@ function StatusBadge({ status }: any) {
       </span>
     );
 
+  if (status === "KYC_REJECTED")
+    return (
+      <span className="bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded text-xs">
+        ❌ Rejected
+      </span>
+    );
+
   return (
     <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
       Inactive
+    </span>
+  );
+}
+
+function KycBadge({ panVerified, aadhaarVerified }: any) {
+  if (panVerified && aadhaarVerified) {
+    return (
+      <span className="bg-green-100 text-green-700 border border-green-300 px-2 py-1 rounded text-xs font-medium">
+        ✅ KYC Valid
+      </span>
+    );
+  }
+
+  if (!panVerified && !aadhaarVerified) {
+    return (
+      <span className="bg-red-100 text-red-700 border border-red-300 px-2 py-1 rounded text-xs font-medium">
+        ❌ KYC Failed
+      </span>
+    );
+  }
+
+  if (!panVerified) {
+    return (
+      <span className="bg-orange-100 text-orange-700 border border-orange-300 px-2 py-1 rounded text-xs font-medium">
+        ⚠️ PAN Failed
+      </span>
+    );
+  }
+
+  return (
+    <span className="bg-orange-100 text-orange-700 border border-orange-300 px-2 py-1 rounded text-xs font-medium">
+      ⚠️ Aadhaar Failed
     </span>
   );
 }

@@ -42,6 +42,16 @@ export default function AdminUserDetailsPage() {
   const photoSrc = buildFileUrl(user.photoUrl);
   const chequeSrc = buildFileUrl(user.chequeUrl);
 
+  const loans = user.loans || [];
+
+  const riskScore = user.riskScore ?? 0;
+  const riskLevel = user.riskLevel || "UNKNOWN";
+  const flags: string[] = Array.isArray(user.riskFlags)
+    ? user.riskFlags
+    : [];
+  const overdueLoansCount = user.overdueLoansCount || 0;
+  const recommendation = user.recommendation || "-";
+
   console.log("KYC URLS:", {
     aadhaar: user.aadhaarUrl,
     pan: user.panUrl,
@@ -79,8 +89,40 @@ export default function AdminUserDetailsPage() {
         <h2 className="text-xl font-semibold mb-4">KYC Details</h2>
 
         <Grid>
-          <Field label="Aadhaar Number" value={user.aadhaarNumber} />
-          <Field label="PAN Number" value={user.panNumber} />
+          <div>
+            <Field
+              label="Aadhaar Number"
+              value={user.aadhaarNumber}
+            />
+
+            <div className="mt-2">
+              {user.aadhaarVerified ? (
+                <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
+                  ✅ Aadhaar Verified
+                </span>
+              ) : (
+                <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-medium">
+                  ❌ Aadhaar Verification Failed
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <Field label="PAN Number" value={user.panNumber} />
+
+            <div className="mt-2">
+              {user.panVerified ? (
+                <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
+                  ✅ PAN Verified
+                </span>
+              ) : (
+                <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-medium">
+                  ❌ PAN Verification Failed
+                </span>
+              )}
+            </div>
+          </div>
         </Grid>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
@@ -175,17 +217,158 @@ export default function AdminUserDetailsPage() {
               user.status === "ACTIVE"
                 ? "text-green-600"
                 : user.status === "PENDING"
-                ? "text-yellow-600"
-                : "text-red-600"
+                  ? "text-yellow-600"
+                  : "text-red-600"
             }
           >
             {user.status}
           </span>
         </p>
       </section>
+
+      {/* RISK ANALYSIS */}
+      <section className="bg-white shadow rounded-xl p-6 border">
+        <h2 className="text-xl font-semibold mb-4">
+          Risk Analysis
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+          <div className="border rounded-lg p-4">
+            <p className="text-sm text-gray-500">
+              Risk Score
+            </p>
+
+            <p className="text-3xl font-bold text-blue-600">
+              {riskScore}/100
+            </p>
+          </div>
+
+          <div className="border rounded-lg p-4">
+            <p className="text-sm text-gray-500">
+              Risk Level
+            </p>
+
+            <p
+              className={`text-xl font-bold ${riskLevel === "LOW"
+                ? "text-green-600"
+                : riskLevel === "MEDIUM"
+                  ? "text-yellow-600"
+                  : "text-red-600"
+                }`}
+            >
+              {riskLevel}
+            </p>
+          </div>
+
+          <div className="border rounded-lg p-4">
+            <p className="text-sm text-gray-500">
+              Overdue Loans
+            </p>
+
+            <p className="text-2xl font-bold text-red-600">
+              {overdueLoansCount}
+            </p>
+          </div>
+
+          <div className="border rounded-lg p-4">
+            <p className="text-sm text-gray-500">
+              Recommendation
+            </p>
+
+            <p className="text-lg font-bold text-gray-800">
+              {recommendation}
+            </p>
+          </div>
+
+
+
+        </div>
+      </section>
+
+      {/* VERIFICATION FLAGS */}
+      <section className="bg-white shadow rounded-xl p-6 border">
+        <h2 className="text-xl font-semibold mb-4">
+          Verification Flags
+        </h2>
+
+        {flags.length === 0 ? (
+          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+            ✅ No risk flags detected
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {flags.map((flag, index) => (
+              <div
+                key={index}
+                className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg"
+              >
+                ⚠️ {flag}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* LOAN HISTORY */}
+      <section className="bg-white shadow rounded-xl p-6 border">
+        <h2 className="text-xl font-semibold mb-4">Loan History</h2>
+
+        {!user.loans || user.loans.length === 0 ? (
+          <p className="text-gray-500">No loans found</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="p-2 text-left">Principal</th>
+                  <th className="p-2 text-left">Outstanding</th>
+                  <th className="p-2 text-left">Interest</th>
+                  <th className="p-2 text-left">Status</th>
+                  <th className="p-2 text-left">Start Date</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {user.loans.map((loan: any) => (
+                  <tr key={loan.id} className="border-t">
+                    <td className="p-2">₹ {loan.principal}</td>
+
+                    <td className="p-2 text-blue-600 font-medium">
+                      ₹ {loan.outstanding}
+                    </td>
+
+                    <td className="p-2 text-green-700">
+                      ₹ {loan.interestAccrued || 0}
+                    </td>
+
+                    <td className="p-2">
+                      <span
+                        className={
+                          loan.status === "OVERDUE" || loan.status === "DEFAULTED"
+                            ? "text-red-600 font-semibold"
+                            : "text-green-600 font-semibold"
+                        }
+                      >
+                        {loan.status}
+                      </span>
+                    </td>
+
+                    <td className="p-2">
+                      {loan.startDate?.slice(0, 10)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
+
+
 
 /* ---------------------------------- */
 /* SMALL UI HELPERS */

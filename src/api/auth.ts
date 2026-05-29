@@ -18,3 +18,11 @@ export const loginUser = (email: string, password: string) =>
 // GET user by ID
 export const getUser = (id: string) =>
   API.get(`/auth/user/${id}`);
+
+export const resubmitKyc = (id: string, formData: FormData) =>
+  API.patch(`/auth/resubmit-kyc/${id}`, formData, {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      "Content-Type": "multipart/form-data",
+    },
+  });

@@ -1,7 +1,9 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import PhoneInput from "react-phone-input-2";
+// @ts-ignore
 import "react-phone-input-2/lib/style.css";
 
 interface StepProps {
@@ -30,6 +32,7 @@ export default function Step1Basic({
     BD: 11,
     QA: 8,
   };
+  const [showPassword, setShowPassword] = useState(false);
 
   const formatName = (value: string) =>
     value
@@ -187,13 +190,23 @@ export default function Step1Basic({
         {/* Password */}
         <div>
           <label className="block text-sm mb-1">Password *</label>
-          <input
-            type="password"
-            value={form.password}
-            onChange={(e) => update("password", e.target.value)}
-            className="w-full border rounded px-3 py-2"
-            placeholder="Enter secure password"
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={form.password}
+              onChange={(e) => update("password", e.target.value)}
+              className="w-full border rounded px-3 py-2 pr-10"
+              placeholder="Enter secure password"
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-2.5 text-gray-500"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
         <div className="mt-6 flex justify-end">

@@ -13,6 +13,13 @@ export const approveUser = (id: string) =>
             Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
     });
+
+export const rejectUser = (id: string) =>
+    API.patch(`/auth/reject/${id}`, {}, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+    });
 export const getAdminSummary = () =>
     API.get("/loan/admin-summary", {
         headers: {
