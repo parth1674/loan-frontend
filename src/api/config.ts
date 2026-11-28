@@ -1,22 +1,29 @@
 const LOCAL_API_URL = "http://localhost:3000";
-const PRODUCTION_API_URL = "https://finance-app-i0ff.onrender.com";
 
-function isLocalHost(hostname: string) {
-  return hostname === "localhost" || hostname === "127.0.0.1";
+function normalizeBaseUrl(value: string) {
+  return value.replace(/\/$/, "");
 }
 
 export function getApiBaseUrl() {
-  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const configuredUrl =
+    process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_URL?.trim();
 
   if (configuredUrl) {
-    return configuredUrl.replace(/\/$/, "");
-  }
-
-  if (typeof window !== "undefined" && !isLocalHost(window.location.hostname)) {
-    return PRODUCTION_API_URL;
+    return normalizeBaseUrl(configuredUrl);
   }
 
   return LOCAL_API_URL;
+}
+
+function getFileBaseUrl() {
+  const configuredUrl = process.env.NEXT_PUBLIC_FILE_BASE_URL?.trim();
+
+  if (configuredUrl) {
+    return normalizeBaseUrl(configuredUrl);
+  }
+
+  return `${getApiBaseUrl()}/uploads`;
 }
 
 export function buildApiUrl(path: string) {
@@ -38,5 +45,5 @@ export function buildUploadUrl(path?: string | null) {
     return value;
   }
 
-  return buildApiUrl(`/uploads/${value}`);
+  return `${getFileBaseUrl()}/${value.replace(/^\/+/, "")}`;
 }
